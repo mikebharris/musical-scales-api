@@ -152,9 +152,9 @@ func parseIntegerQueryParameter(q map[string]string, key string, fallback int) i
 	if q[key] == "" {
 		return fallback
 	}
-	atoi, err := strconv.Atoi(q[key])
-	if err != nil || atoi <= 0 {
+	value, err := strconv.Atoi(q[key])
+	if err != nil || value <= 0 {
 		return fallback
 	}
-	return atoi
+	return value
 }
