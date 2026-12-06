@@ -76,6 +76,8 @@ func (h Handler) HandleRequest(_ context.Context, request events.LambdaFunctionU
 		scale = music.New5LimitPythagoreanScale()
 	case "saz":
 		scale = music.NewSazScale()
+	case "justFromScala":
+		scale, _ = scala.NewJustScaleFromScalaFile(parseStringQueryParameter(q, "scalaFile", ""))
 	default:
 		return errorResponse(http.StatusUnprocessableEntity, `{"error":"please provide a valid tuning system"}`), nil
 	}

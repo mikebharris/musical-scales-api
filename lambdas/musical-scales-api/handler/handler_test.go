@@ -479,3 +479,22 @@ func Test_ShouldReturnScalaFileContentsForRequestedTemperedScale(t *testing.T) {
 	assert.Equal(t, "19", contents[4])
 	assert.Equal(t, "1200.00", contents[23])
 }
+
+func Test_ShouldReturnJustScaleWhenScalaFileContentsPosted(t *testing.T) {
+	// Given
+	// When
+	response, err := Handler{}.HandleRequest(context.Background(), events.LambdaFunctionURLRequest{
+		QueryStringParameters: map[string]string{"tuningSystem": "justFromScala", "scalaFile": "! short-scale.scl\n!\n2\n3/2\n2/1\n"}})
+
+	// Then
+	assert.Nil(t, err)
+	assert.Equal(t, http.StatusOK, response.StatusCode)
+	assert.Equal(t, headers, response.Headers)
+
+	var scale Scale
+	err = json.Unmarshal([]byte(response.Body), &scale)
+	assert.Nil(t, err)
+	assert.Equal(t, 2, len(scale.Intervals))
+	assert.Equal(t, "3:2", scale.Intervals[0])
+	assert.Equal(t, "2:1", scale.Intervals[1])
+}
