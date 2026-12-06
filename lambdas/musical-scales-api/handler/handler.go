@@ -63,8 +63,7 @@ func (h Handler) HandleRequest(_ context.Context, request events.LambdaFunctionU
 		q["extendScale"] = "true"
 		fallthrough
 	case "meantone":
-		fraction := parseStringQueryParameter(q, "fractionOfComma", defaultMeantoneCommaFraction)
-		var n, d = fractionToNumeratorAndDenominatorPair(fraction)
+		var n, d = fractionToNumeratorAndDenominatorPair(parseStringQueryParameter(q, "fractionOfComma", defaultMeantoneCommaFraction))
 		scale = music.NewMeantoneScale(n, d, parseBoolQueryParameter(q, "extendScale", false))
 	case "partch":
 		scale = music.NewPartch43ToneScale()
