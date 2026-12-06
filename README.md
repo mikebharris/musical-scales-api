@@ -4,7 +4,9 @@ This simple AWS Lambda function depends on my music theory and practice Go modul
 at https://github.com/mikebharris/music. All the computation is done in that module; this project is just a thin wrapper
 to expose it as a web service.
 
-The service outputs **just** and **tempered** musical scales in **JSON** or the **Scala** file format (see https://www.huygens-fokker.org/scala/). The Scala file can be imported into Scala itself and various other music programs.
+The service outputs **just** and **tempered** musical scales in **JSON** or the **Scala** file format
+(see https://www.huygens-fokker.org/scala/). The Scala file can be imported into Scala itself and various other music
+programs.
 
 **API documentation:** https://mikebharris.github.io/musical-scales-api/
 
@@ -25,6 +27,9 @@ The service outputs **just** and **tempered** musical scales in **JSON** or the 
 > | `divisions`    | optional | uint      | 31      | Number of divisions of the octave for equal temperament (tuningSystem = 'edo')        |
 > | `partials`     | optional | uint      | 1       | Number of partials of the Harmonic Series to compute (tuningSystem = 'harmonic')      |
 > | `format`       | optional | string    | json    | Set to "scala" to change the output format to Scala                                   |
+> | `scalaFile`    | optional | string    |         | Provide string contents of a Scala file to generate custom scale                      |
+> | `fractionOfComma`    | optional | string    | 1/4         | Fraction by which fifths are tempered in meantone                      |
+> | `extendScale`    | optional | bool    | false       | Whether to extend the meantone scale to include non-enharmonic accidentals                      |
 
 ##### Values for `tuningSystem`
 
@@ -32,6 +37,7 @@ The service outputs **just** and **tempered** musical scales in **JSON** or the 
 > |-----------------------|----------|----------------------------------------------------------------------------------------------------------|
 > | `harmonic`            | just     | Ratios generated from the Harmonic Series, quantised into semitones to produce the justest 12-note scale |
 > | `justFromRatios`      | just     | 5-limit Just Intonation derived from pure ratios, quantised into semitones with justest ratio chosen     |
+> | `justFromScala`       | just     | Return a just scale from posting the contents of a Scala file                                            |
 > | `partch`              | just     | Harry Partch's 43-tone "Genesis" scale build on 11-limit tuning                                          |
 > | `ptolemy`             | just     | Ptolemy's Intense Diatonic tuning                                                                        |
 > | `pythagorean`         | just     | Pythagorean 3-limit just tuning                                                                          |
@@ -40,7 +46,7 @@ The service outputs **just** and **tempered** musical scales in **JSON** or the 
 > | `edo`                 | tempered | Equal Temperament (Equal Divisions of the Octave)                                                        |
 > | `bachWellTemperament` | tempered | Bach's Well Temperament (as decoded by Bradley Lehman)                                                   |
 > | `extendedMeantone`    | tempered | Extended Quarter-Comma Meantone                                                                          |
-> | `meantone`            | tempered | Quarter-Comma Meantone                                                                                   |
+> | `meantone`            | tempered | Meantone scale (extended or not)                                                                                   |
 
 ##### Values for `mode`
 
@@ -79,6 +85,12 @@ The service outputs **just** and **tempered** musical scales in **JSON** or the 
 > | `json`  | Return JSON (the default)                       |
 > | `scala` | Return a Scala file (content-type = text/plain) |
 
+##### Values for `scalaFile`
+
+> | value    | description                                                                    |
+> |----------|--------------------------------------------------------------------------------|
+> | `string` | A string, should contain newlines, e.g.  "! short-scale.scl\n!\n2\n3/2\n2/1\n" |
+
 ##### Responses
 
 > | http code | content-type       | response                                 |
@@ -112,7 +124,7 @@ The service outputs **just** and **tempered** musical scales in **JSON** or the 
 }
 ````
 
-**Return Saz scale as a Scala file:** 
+**Return Saz scale as a Scala file:**
 
 > ```shell
 >  curl -X GET -H "Content-Type: application/json" https://someawsgeneratedlambdaid.lambda-url.us-east-1.on.aws/?tuningSystem=saz&format=scala

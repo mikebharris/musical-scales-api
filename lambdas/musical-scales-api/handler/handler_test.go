@@ -274,8 +274,50 @@ func Test_ShouldReturnQuarterCommaMeantoneScale(t *testing.T) {
 
 	var scale Scale
 	_ = json.Unmarshal([]byte(response.Body), &scale)
-	assert.Equal(t, "Quarter-Comma Meantone", scale.System)
-	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80).", scale.Description)
+	assert.Equal(t, "1/4-Comma Meantone", scale.System)
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/4 of a syntonic comma (81/80).", scale.Description)
+}
+
+func Test_ShouldReturnThirdCommaMeantoneScale(t *testing.T) {
+	// Given
+	// When
+	response, err := Handler{}.HandleRequest(context.Background(), events.LambdaFunctionURLRequest{
+		QueryStringParameters: map[string]string{
+			"tuningSystem":    "meantone",
+			"fractionOfComma": "1/3"},
+	})
+
+	// Then
+	assert.Nil(t, err)
+	assert.Equal(t, http.StatusOK, response.StatusCode)
+	assert.Equal(t, headers, response.Headers)
+
+	var scale Scale
+	_ = json.Unmarshal([]byte(response.Body), &scale)
+	assert.Equal(t, "1/3-Comma Meantone", scale.System)
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/3 of a syntonic comma (81/80).", scale.Description)
+}
+
+func Test_ShouldReturnExtendedThirdCommaMeantoneScale(t *testing.T) {
+	// Given
+	// When
+	response, err := Handler{}.HandleRequest(context.Background(), events.LambdaFunctionURLRequest{
+		QueryStringParameters: map[string]string{
+			"tuningSystem":    "meantone",
+			"fractionOfComma": "1/3",
+			"extendScale":     "true",
+		},
+	})
+
+	// Then
+	assert.Nil(t, err)
+	assert.Equal(t, http.StatusOK, response.StatusCode)
+	assert.Equal(t, headers, response.Headers)
+
+	var scale Scale
+	_ = json.Unmarshal([]byte(response.Body), &scale)
+	assert.Equal(t, "Extended 1/3-Comma Meantone", scale.System)
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/3 of a syntonic comma (81/80).", scale.Description)
 }
 
 func Test_ShouldReturnExtendedQuarterCommaMeantoneScale(t *testing.T) {
@@ -292,8 +334,8 @@ func Test_ShouldReturnExtendedQuarterCommaMeantoneScale(t *testing.T) {
 
 	var scale Scale
 	_ = json.Unmarshal([]byte(response.Body), &scale)
-	assert.Equal(t, "Extended Quarter-Comma Meantone", scale.System)
-	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80).", scale.Description)
+	assert.Equal(t, "Extended 1/4-Comma Meantone", scale.System)
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/4 of a syntonic comma (81/80).", scale.Description)
 }
 
 func Test_ShouldReturnTwelveToneEqualTemperamentScale(t *testing.T) {

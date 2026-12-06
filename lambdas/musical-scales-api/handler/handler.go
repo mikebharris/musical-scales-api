@@ -16,6 +16,7 @@ const (
 	defaultEqualTemperamentDivisions = 12
 	defaultJustLimit                 = 5
 	defaultDiatonicMode              = music.IonianMode
+	defaultMeantoneCommaFraction     = "1/4"
 )
 
 var headers = map[string]string{
@@ -53,14 +54,18 @@ func (h Handler) HandleRequest(_ context.Context, request events.LambdaFunctionU
 		scale = music.NewBachWohltemperierteKlavierScale()
 	case "edo":
 		scale = music.NewEqualTemperamentScale(uint(parseIntegerQueryParameter(q, "divisions", defaultEqualTemperamentDivisions)))
-	case "extendedMeantone":
-		scale = music.NewExtendedQuarterCommaMeantoneScale()
 	case "harmonic":
 		scale = music.NewHarmonicSeriesScale(uint(parseIntegerQueryParameter(q, "partials", 1)))
 	case "justFromRatios":
 		scale = music.NewJustIntonationChromaticScaleWithLimit(parseIntegerQueryParameter(q, "limit", defaultJustLimit))
+	case "extendedMeantone":
+		// deprecated interface
+		q["extendScale"] = "true"
+		fallthrough
 	case "meantone":
-		scale = music.NewQuarterCommaMeantoneScale()
+		fraction := parseStringQueryParameter(q, "fractionOfComma", defaultMeantoneCommaFraction)
+		var n, d = fractionToNumeratorAndDenominatorPair(fraction)
+		scale = music.NewMeantoneScale(n, d, parseBoolQueryParameter(q, "extendScale", false))
 	case "partch":
 		scale = music.NewPartch43ToneScale()
 	case "ptolemy":
@@ -84,6 +89,16 @@ func (h Handler) HandleRequest(_ context.Context, request events.LambdaFunctionU
 	return events.LambdaFunctionURLResponse{StatusCode: http.StatusOK, Headers: headers, Body: string(body)}, nil
 }
 
+func fractionToNumeratorDenominatorPair(fraction string) (int, int) {
+	split := strings.Split(fraction, "/")
+	if len(split) == 2 {
+		n, _ := strconv.Atoi(split[0])
+		d, _ := strconv.Atoi(split[1])
+		return n, d
+	}
+	return 1, 1
+}
+
 func makeScalaFilename(q map[string]string) string {
 	if q["mode"] != "" {
 		return q["tuningSystem"] + "-" + strings.ToLower(parseStringQueryParameter(q, "mode", defaultDiatonicMode.String())) + ".scl"
@@ -94,11 +109,32 @@ func makeScalaFilename(q map[string]string) string {
 	return q["tuningSystem"] + ".scl"
 }
 
+func fractionToNumeratorAndDenominatorPair(fraction string) (int, int) {
+	split := strings.Split(fraction, "/")
+	var n, d int
+	if len(split) == 2 {
+		n, _ = strconv.Atoi(split[0])
+		d, _ = strconv.Atoi(split[1])
+	} else {
+		n = 1
+		d = 4
+	}
+
+	return n, d
+}
+
 func parseStringQueryParameter(q map[string]string, key string, fallback string) string {
 	if q[key] == "" {
 		return fallback
 	}
 	return q[key]
+}
+
+func parseBoolQueryParameter(q map[string]string, key string, fallback bool) bool {
+	if q[key] == "" {
+		return fallback
+	}
+	return q[key] == "true"
 }
 
 func validDiatonicModeOrDefault(mode string) music.MusicalMode {
